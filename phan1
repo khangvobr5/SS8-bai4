@@ -1,0 +1,70 @@
+PHẦN 1 - PHÂN TÍCH & ĐỀ XUẤT
+
+1. Input / Output
+
+Input:
+- username: String
+- password: String
+- confirmPassword: String
+
+Output:
+- Thành công: Dữ liệu hợp lệ → tiếp tục xử lý đăng ký
+- Thất bại: Trả về lỗi validation (password != confirmPassword hoặc null không hợp lệ)
+
+
+2. Giải pháp 1 - Xử lý thủ công (Controller/Service)
+
+Ý tưởng:
+So sánh trực tiếp password và confirmPassword bằng if-else.
+
+Ví dụ:
+if (dto.getPassword() == null || dto.getConfirmPassword() == null) {
+    throw new RuntimeException("Password không được null");
+}
+
+if (!dto.getPassword().equals(dto.getConfirmPassword())) {
+    throw new RuntimeException("Password và Confirm Password không khớp");
+}
+
+Ưu điểm:
+- Dễ hiểu
+- Nhanh triển khai
+
+Nhược điểm:
+- Lặp code nếu dùng nhiều nơi
+- Không tách biệt validation
+- Vi phạm Separation of Concerns
+
+
+3. Giải pháp 2 - Custom Validation (Class-Level Annotation)
+
+Ý tưởng:
+Tạo annotation @PasswordMatch và validator riêng để xử lý logic so sánh 2 field.
+
+Ví dụ annotation:
+@Target({ ElementType.TYPE })
+@Retention(RetentionPolicy.RUNTIME)
+@Constraint(validatedBy = PasswordMatchValidator.class)
+public @interface PasswordMatch {
+    String message() default "Password không khớp";
+    Class<?>[] groups() default {};
+    Class<? extends Payload>[] payload() default {};
+}
+
+
+==============================
+
+PHẦN 2 - SO SÁNH & LỰA CHỌN
+
+| Tiêu chí                     | Giải pháp 1 (if-else) | Giải pháp 2 (Annotation) |
+|-----------------------------|----------------------|--------------------------|
+| Boilerplate code            | Cao                  | Thấp                     |
+| Khả năng tái sử dụng        | Kém                  | Cao                      |
+| Separation of Concerns      | Vi phạm              | Đúng chuẩn               |
+| Maintainability             | Khó                  | Dễ                       |
+
+Kết luận:
+→ Chọn Giải pháp 2 (Custom Validation) vì:
+- Code sạch
+- Tái sử dụng tốt
+- Đúng kiến trúc (Separation of Concerns)
